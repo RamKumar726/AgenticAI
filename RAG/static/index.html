@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Multi-Persona RAG Chatbot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="nav-logo"><i class="fas fa-brain"></i></div>
+            <div class="nav-title">
+                <h1>Multi-Persona RAG</h1>
+                <p>Intelligent Document Assistant</p>
+            </div>
+        </div>
+
+        <div class="nav-center">
+            <button class="nav-link" onclick="openModal('ingestModal')">
+                <i class="fas fa-upload"></i> Ingest Document
+            </button>
+            <button class="nav-link danger" onclick="openModal('deleteModal')">
+                <i class="fas fa-trash"></i> Delete Document
+            </button>
+        </div>
+
+        <div class="nav-right">
+            <span id="healthStatus" class="health-indicator health-connected">
+                <i class="fas fa-circle"></i> Online
+            </span>
+        </div>
+    </nav>
+
+    <!-- Main Content (About/Status) -->
+    <div class="main-content">
+        <h2>Document Intelligence at your fingertips</h2>
+        <p>Upload your PDFs, assign a persona, and let our AI answer questions based strictly on your data using advanced Retrieval-Augmented Generation (RAG).</p>
+        <div class="features">
+            <div class="feature-item">📄 <br> Smart Ingestion</div>
+            <div class="feature-item">🤖 <br> Multi-Persona Support</div>
+            <div class="feature-item">⚡ <br> Instant Queries</div>
+        </div>
+    </div>
+
+    <!-- Floating Chat Button -->
+    <button class="chat-fab" id="chatFab" onclick="toggleChat()">
+        <i class="fas fa-robot"></i>
+        <div class="badge">1</div>
+    </button>
+
+    <!-- Chat Modal Window -->
+    <div class="chat-modal-overlay" id="chatModal">
+        <div class="chat-window">
+            <div class="chat-window-header">
+                <div class="info">
+                    <i class="fas fa-robot" style="font-size: 20px;"></i>
+                    <div>
+                        <h3 style="font-size: 1rem;">AI Assistant</h3>
+                        <select id="chatCollection" class="form-control chat-persona-select" onchange="switchPersona()">
+                            <option value="hr_policies">👔 HR Assistant</option>
+                            <option value="telecom_support">📡 Telecom Support</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="close-btn" onclick="toggleChat()"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                    <div class="message-content">
+                        Hello! 👋 I'm your AI assistant.<br><br>
+                        <strong>Current persona:</strong> HR Assistant<br>
+                        Ask me anything about your documents!
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <textarea id="userInput" rows="1" placeholder="Type your question here..."></textarea>
+                <button id="sendBtn" onclick="sendQuery()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ingestion Modal -->
+    <div class="modal" id="ingestModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-pdf" style="color: var(--danger);"></i> Ingest PDF</h2>
+                <button class="modal-close" onclick="closeModal('ingestModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>PDF File Path</label>
+                <input type="text" id="modalFilePath" class="form-control" placeholder="/path/to/document.pdf">
+            </div>
+            <div class="form-group">
+                <label>Target Collection</label>
+                <select id="modalCollection" class="form-control" onchange="toggleCustomInput()">
+                    <option value="hr_policies">HR Policies</option>
+                    <option value="telecom_support">Telecom Support</option>
+                    <option value="custom">Custom Collection...</option>
+                </select>
+            </div>
+            <div class="form-group" id="customCollectionGroup" style="display: none;">
+                <label>Custom Name</label>
+                <input type="text" id="customCollection" class="form-control" placeholder="my_collection">
+            </div>
+            <div id="modalIngestStatus"></div>
+            <button class="btn btn-primary" onclick="ingestFromModal()"><i class="fas fa-upload"></i> Ingest Document</button>
+        </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i> Delete Collection</h2>
+                <button class="modal-close" onclick="closeModal('deleteModal')">&times;</button>
+            </div>
+            <p style="color: #ef4444; font-weight: 500; margin-bottom: 15px;">⚠️ This action is permanent and cannot be undone.</p>
+            <div class="form-group">
+                <label>Select Collection</label>
+                <select id="modalDeleteCollection" class="form-control">
+                    <option value="hr_policies">HR Policies</option>
+                    <option value="telecom_support">Telecom Support</option>
+                </select>
+            </div>
+            <div id="modalDeleteStatus"></div>
+            <button class="btn btn-danger" onclick="deleteFromModal()"><i class="fas fa-trash"></i> Delete Permanently</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
